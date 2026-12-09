@@ -1,0 +1,11 @@
+text,step,term,argument,amplitude_deg,sd_deg,p05,p95,variance_explained
+ss,0,none removed,,,1.3964,-2.4456,2.4047,0.0
+ss,1,evection,sin(2D − M′),1.2711,1.0687,-1.6911,1.7139,0.4143
+ss,2,variation,sin 2D,0.6588,0.9619,-1.411,1.3826,0.5255
+ss,3,equation of centre,sin M′,1.262,0.3591,-0.5868,0.6073,0.9339
+ss,4,2nd harmonic,sin 2M′,0.2131,0.3259,-0.539,0.5485,0.9455
+ar,0,none removed,,,1.4633,-2.6853,2.3481,0.0
+ar,1,evection,sin(2D − M′),1.2711,1.1548,-1.8839,1.7692,0.3773
+ar,2,variation,sin 2D,0.6588,1.0567,-1.6571,1.4311,0.4786
+ar,3,equation of centre,sin M′,1.3113,0.5067,-0.9151,0.8884,0.8801
+ar,4,2nd harmonic,sin 2M′,0.2131,0.4838,-0.87,0.8667,0.8907

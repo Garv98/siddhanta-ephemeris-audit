@@ -1,0 +1,19 @@
+text,variant,epoch
+ss,"baseline: true elongation, Skyfield ΔT (Morrison et al. 2021 splines)",993.6
+ss,mean elongation (text means vs Meeus D),994.0
+ss,ΔT: Espenak & Meeus 2006,976.0
+ss,ΔT: Morrison & Stephenson 2004 parabola,1153.8
+ss,ΔT: Stephenson et al. 2016 parabola,1064.1
+ss,meridian -5° from Ujjain,2028.9
+ss,meridian -2° from Ujjain,1224.7
+ss,meridian +2° from Ujjain,884.9
+ss,meridian +5° from Ujjain,739.5
+ar,"baseline: true elongation, Skyfield ΔT (Morrison et al. 2021 splines)",553.0
+ar,mean elongation (text means vs Meeus D),552.0
+ar,ΔT: Espenak & Meeus 2006,561.0
+ar,ΔT: Morrison & Stephenson 2004 parabola,555.8
+ar,ΔT: Stephenson et al. 2016 parabola,539.9
+ar,meridian -5° from Ujjain,648.0
+ar,meridian -2° from Ujjain,591.7
+ar,meridian +2° from Ujjain,514.1
+ar,meridian +5° from Ujjain,458.1

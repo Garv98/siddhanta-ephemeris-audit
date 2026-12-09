@@ -1,0 +1,31 @@
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Node / web build
+web/node_modules/
+web/dist/
+
+# Large ephemeris and grid files (regenerate: see data/README.md and README.md)
+*.bsp
+*.se1
+data/grid/grid_5_2500_s1.parquet
+data/grid/sunrise_5_2500.parquet
+
+# Internal working notes and archives
+reports/
+research_notes/
+paper.zip
+paper/sn-template-user-manual.pdf
+paper/*.aux
+paper/*.log
+paper/*.bbl
+paper/*.blg
+paper/*.out
+paper/*.pdf
+
+# Local settings
+.claude/
+.env

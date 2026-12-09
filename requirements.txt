@@ -1,0 +1,12 @@
+# Core (installed)
+numpy
+pandas
+pyyaml
+pytest
+# Week 2-5 (install when needed)
+# panchanga        # MIT Python port of Pancanga 3.14 — test oracle
+# skyfield jplephem  # JPL DE441 reference
+# pyswisseph       # AGPL — cross-check, sunrise, eclipses
+# pyarrow scipy matplotlib plotly
+# Week 8
+# fastapi uvicorn   (frontend: web/, React + Vite, see web/package.json)

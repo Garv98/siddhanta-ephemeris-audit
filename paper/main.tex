@@ -1,0 +1,391 @@
+%% Manuscript for the Indian Journal of History of Science (Springer / INSA)
+%% Springer Nature LaTeX template v3.1 (Dec 2024), Chicago-based author-date style (sn-chicago),
+%% matching the journal's author-date citation practice. Compile: pdflatex -> bibtex -> pdflatex x2
+%% Add [referee] to the class options for a double-spaced review copy.
+\documentclass[pdflatex,sn-chicago]{sn-jnl}
+
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage{manyfoot}
+\usepackage[title]{appendix}
+\usepackage{url}
+\usepackage{placeins}  % FloatBarrier keeps the appendix table out of the references
+
+%% IAST diacritics typed directly in UTF-8 (pdfLaTeX): map the characters T1 lacks.
+\DeclareUnicodeCharacter{1E63}{\d{s}}  % ṣ
+\DeclareUnicodeCharacter{1E62}{\d{S}}  % Ṣ
+\DeclareUnicodeCharacter{1E6D}{\d{t}}  % ṭ
+\DeclareUnicodeCharacter{1E6C}{\d{T}}  % Ṭ
+\DeclareUnicodeCharacter{1E0D}{\d{d}}  % ḍ
+\DeclareUnicodeCharacter{1E47}{\d{n}}  % ṇ
+\DeclareUnicodeCharacter{1E43}{\d{m}}  % ṃ
+\DeclareUnicodeCharacter{1E5B}{\d{r}}  % ṛ
+\DeclareUnicodeCharacter{1E5A}{\d{R}}  % Ṛ
+\DeclareUnicodeCharacter{1E25}{\d{h}}  % ḥ
+\DeclareUnicodeCharacter{1E45}{\.{n}}  % ṅ
+\DeclareUnicodeCharacter{2032}{\ensuremath{'}}         % ′
+\DeclareUnicodeCharacter{2033}{\ensuremath{''}}        % ″
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}         % −
+\DeclareUnicodeCharacter{2248}{\ensuremath{\approx}}   % ≈
+\DeclareUnicodeCharacter{00B0}{\ensuremath{^\circ}}    % °
+
+\newcommand{\SSd}{\textit{Sūrya Siddhānta}}
+\newcommand{\AB}{\textit{Āryabhaṭīya}}
+\newcommand{\dg}{\ensuremath{^\circ}}
+
+\raggedbottom
+
+\begin{document}
+
+\title[Classical Indian astronomical models against modern ephemerides]{Computational Assessment of Classical Indian Astronomical Models: Accuracy and Long-Term Drift Against Modern Ephemerides}
+
+%% ---- Authors (\author* = corresponding author; \affil* = corresponding author's affiliation) ----
+\author[1]{\fnm{Garv} \sur{Agarwalla}}\email{garvagarwalla.ai23@rvce.edu.in}\equalcont{These authors contributed equally to this work.}
+\author[1]{\fnm{Diptanshu} \sur{Kumar}}\email{diptanshukumar.ai23@rvce.edu.in}\equalcont{These authors contributed equally to this work.}
+\author*[2]{\fnm{Nischitha} \sur{S K}}\email{nischithask@rvce.edu.in}
+
+\affil[1]{\orgdiv{Department of Artificial Intelligence and Machine Learning}, \orgname{RV College of Engineering}, \orgaddress{\city{Bengaluru}, \postcode{560059}, \state{Karnataka}, \country{India}}}
+\affil*[2]{\orgdiv{Department of Computer Science and Engineering}, \orgname{RV College of Engineering}, \orgaddress{\city{Bengaluru}, \postcode{560059}, \state{Karnataka}, \country{India}}}
+
+\abstract{We compare the modern recension of the \SSd{} and the \AB{} with the JPL DE441 ephemeris for every day from 5 to 2500 CE at Ujjain, using an open-source engine validated against Burgess's 1860 worked example. The Moon--Sun elongation is in error by a median of 0.97° (\SSd) and 1.43° (\AB), and the sunrise tithi agrees with the modern value on 90.4\% and 86.6\% of days. The elongation error vanishes near 994 CE (\SSd) and 553 CE (\AB); the \AB{} date is robust to the model of Earth's rotation ($\Delta T$), while the \SSd{} date is uncertain by about a century. The printed civil-day counts are optimal integers only within 955--1048 and 542--564 CE. About 95\% of the remaining error is explained by four lunar terms, with an equation of centre short by almost exactly the evection amplitude: the texts are calibrated to new and full moon. Lunar eclipses are timed to a median of 21 minutes (recall 90.5\%), tithi ends only to about two hours, and the calendars have 17\% fewer omitted (kṣaya) tithis than the sky. A quantisation test dates the later bīja corrections of six of eight bodies to 1405--1553 CE.}
+
+\keywords{Āryabhaṭīya, Bīja correction, Eclipse prediction, JPL DE441, Lunar theory, Pañcāṅga, Sūrya Siddhānta}
+
+\maketitle
+
+%% =====================================================================
+\section{Introduction}\label{sec:intro}
+
+The siddhāntas are the computational core of Indian mathematical astronomy. From a handful of integers --- the revolutions of each body in a great age (mahāyuga) and the number of civil days in it --- and a fixed sequence of trigonometric corrections, they yield the true longitudes of the Sun, Moon and planets for any day, and from these the elements of the calendar (pañcāṅga) and the circumstances of eclipses \citep{plofker2009}. Two of these texts have been in continuous use for more than a millennium: the \AB{} of Āryabhaṭa (499 CE) and the \SSd, whose modern recension was translated with a detailed commentary by \citet{burgess1860}.
+
+How well do these models reproduce the sky, and how does their accuracy change over time? The question is old. \citet{bentley1825} used the drift of the \SSd's mean motions to argue for a medieval date of its parameters; \citet{burgess1860} computed, for 1860, the date at which each planet's error would vanish; \citet{billard1971} made the comparison systematic by fitting the year of least error to the mean longitudes of many texts, and \citet{mercier1987} refined it into a joint least-squares fit of epoch and meridian with formal error bars. That programme has also been criticised. \citet{plofker2009}, following Pingree, doubts that a year of minimal error need mean anything, since mean motions were constrained by integer revolution counts and possibly inherited from earlier models \citep[see][]{jones2010}.
+
+This paper takes up the question with three resources that were not available to these earlier studies: a modern numerical ephemeris (JPL DE441; \citealt{park2021}), modern models of Earth's rotation \citep{morrison2004,morrison2021,stephenson2016}, and enough computing power to evaluate the texts' full true-longitude procedures on every day of two and a half millennia rather than their mean motions at selected dates. We ask four questions.
+
+\begin{enumerate}
+\item How large are the errors of the two texts in the quantities a calendar maker actually uses --- tithi, nakṣatra, yoga, and eclipses --- and how do they change between 5 and 2500 CE?
+\item When was each text most accurate, how precisely can that date be determined, and is it an artefact of integer parameters?
+\item What is the structure of the error that remains at that date: is it a matter of constants or of the model itself?
+\item What do the same methods say about the bīja, the later corrections to the \SSd's revolution numbers?
+\end{enumerate}
+
+Section~\ref{sec:prior} places the work among earlier studies. Section~\ref{sec:methods} describes the classical engine, the reference ephemeris and the statistical procedures. Section~\ref{sec:results} presents the results, and Section~\ref{sec:discussion} discusses what they do and do not show about the history of the texts. The code and data are openly available (see Declarations), and every number in the paper is regenerated by an independent verification script.
+
+%% =====================================================================
+\section{Sources and previous work}\label{sec:prior}
+
+\paragraph{Texts and editions.} For the \SSd{} we use the modern recension as translated by \citet{burgess1860}: revolution numbers and day counts from chapter~I (vv.~29--44), the twenty-four R-sines of chapter~II (vv.~17--22), the pulsating epicycles of II.34--37, the four-step procedure for the planets of II.43--45, the ascensional difference and sunrise of II.46 and II.57--63, and the lunar eclipse of chapter~IV. For the \AB{} we use the editions of \citet{clark1930} and \citet{shukla1976}. The \AB{} counts its days from sunrise at Laṅkā; its lost midnight system is not considered. All parameters, with their verse references, are listed in Appendix~\ref{app:params}. We follow Burgess's reading of II.46 as the equation of time (bhujāntara); \citet{narayanan2013} reads the verse instead as a Mañjula-type second lunar correction, and we return to this in Section~\ref{sec:limits}.
+
+\paragraph{Dating by least error.} Bentley's dates and Burgess's ``dates of no error'' divide a present error by a present rate. \citet{billard1971} replaced this by a least-squares fit of the year to the mean longitudes of up to nine bodies; \citet{mercier1987} fitted epoch and meridian together, applied a $\Delta T$ correction and reported Student-$t$ errors, obtaining $502.1\pm5.1$ CE for Āryabhaṭa with the planets included and $498.1\pm31.7$ CE from the Sun, Moon and lunar apsis and node alone. \citet{vernotte2017} used a similar approach, with \citeauthor{morrison2004}'s $\Delta T$, for Khmer ephemerides. \citet{vanderwaerden1980} defended Billard's method; Pingree, and after him \citet{plofker2009}, doubted that the year of minimal error reflects observation \citep{jones2010}. Section~\ref{sec:resolution} tests the specific form of that objection that can be tested numerically.
+
+\paragraph{The lunar theory.} That the classical Moon lacks evection and variation, and that its equation of centre is smaller than the true one, is well known. \citet{narayanan2013} compared the \SSd{} Moon with a modern lunar theory and found errors of up to about 3\dg{} varying with the elongation of the Sun from the lunar apogee; the identification of Mañjula's correction with ``the evection and the deficit of the equation of the centre'' goes back to the early twentieth century \citep{shukla2019evection}. What has not been done is to measure how much of the error each term accounts for over a long span, and to connect the result to the observed accuracy of eclipses and calendars.
+
+\paragraph{Eclipses and calendars.} \citet{mumford2018} proposed assessing ancient eclipse rules against modern theory with large numbers of synthetic eclipses and applied this to the Chinese \textit{Shoushili}, discussing \citeauthor{shah2015}'s (\citeyear{shah2015}) analysis of solar eclipses in the Kerala \textit{Tantrasaṅgraha}, which showed a bias towards false alarms. \citet{montelle2011} gives the historical background. We know of no event-by-event comparison of the \SSd{} or \AB{} with a catalogue of real lunar eclipses. The calendrical literature \citep{saha1955,reingold2018,sewell1896} explains the rules and the case for reform but does not, as far as we have found, quantify over many centuries how often a siddhāntic calendar omits or repeats a tithi compared with the real sky.
+
+\paragraph{Implementations.} Several programs implement the \SSd: Pancanga 3.14 \citep{yano2014}, which we use as an external check; open repositories, one of which reports an elongation comparison with DE440 \citep{nigam2026}; and a recent model of the planetary algorithm checked against a planetarium program \citep{santhoju2025}. The engine used here differs in being validated against Burgess's own numerical worked example and in carrying uncertainty estimates through every result.
+
+%% =====================================================================
+\section{Methods}\label{sec:methods}
+
+\subsection{The classical engine}\label{sec:engine}
+
+For a given instant the engine computes the ahargaṇa (days elapsed since the beginning of the Kali age: midnight at Ujjain, 17/18 February 3102 BCE, Julian; sunrise for the \AB), the mean longitude of each body from its revolution count, and the true longitude by the text's own procedure: the manda equation for the Sun and Moon, and for the planets the four-step manda/śīghra sequence of \SSd{} II.43--45 or the step order of the \AB{} \citep[III.21--24]{clark1930}. Sines are taken from the twenty-four-entry table with $R = 3438'$, interpolated linearly, and the epicycles pulsate between their even- and odd-quadrant values as the texts prescribe. We call this the \emph{faithful} mode. A second mode reproduces the simplifications of Pancanga 3.14 and is used only for validation.
+
+The engine was checked in three ways (Section~\ref{sec:fidelity}). (i) Burgess's worked example: for 1 January 1860 he computes by hand the days elapsed since creation, the mean longitudes of nine bodies, and the true longitudes of the Sun, Moon and five planets \citep[notes to i.53 and ii.39--45]{burgess1860}. (ii) Pancanga 3.14 \citep{yano2014}, through its Python port, in Pancanga mode. (iii) Internal unit tests, including the Kali ahargaṇa of known dates and the synodic month implied by the parameters.
+
+\subsection{Reference positions and time scales}\label{sec:reference}
+
+Reference positions are apparent geocentric longitudes on the true ecliptic and equinox of date from DE441 \citep{park2021}, computed with Skyfield \citep{rhodes2019}. Sidereal reference longitudes are obtained with the Citrā ayanāṃśa (Spica at 180\dg), computed from DE441 at each instant. Classical instants are local mean time on the Ujjain meridian (75.7683\dg{} E, 23.1765\dg{} N), converted to Universal Time by longitude and to Terrestrial Time with $\Delta T = \mathrm{TT}-\mathrm{UT}$ from the splines of \citet{morrison2021}. Dates before 15 October 1582 are Julian.
+
+The headline quantity is the Moon--Sun elongation. It needs no assumption about the origin of the zodiac, and it alone determines the tithi and karaṇa. Nakṣatra and yoga need a sidereal frame and are reported in the Citrā frame, with the text's own frame and a fitted constant offset as checks.
+
+\subsection{The comparison grid}\label{sec:grid}
+
+The main grid has one instant per day at 06:00 Ujjain mean time (approximately mean sunrise) from 5 to 2500 CE: 911,300 instants. For each we record the true longitudes of all seven bodies from both texts and from DE441. Signed errors are classical minus reference, wrapped to $[-180\dg,180\dg)$. Because 06:00 is only an approximation to sunrise, a second, independent audit (Section~\ref{sec:sunrise}) recomputes the pañcāṅga at each source's own sunrise.
+
+\subsection{Best-fit epoch and its uncertainty}\label{sec:epoch}
+
+For each calendar year we take the circular mean of the daily elongation errors, smooth the yearly series with a centred 95-year running mean (which averages over the 8.85-year apsidal and 18.6-year nodal periods), and define the best-fit epoch as the year in which the smoothed series crosses zero. Windows from 19 to 190 years change the result by at most a few years.
+
+The grid is deterministic, so uncertainty comes from two physical sources. First, the short-period structure of the residuals around the smooth trend: we resample them with a moving-block bootstrap \citep{kunsch1989} with 19-year blocks (38-year blocks as a check) and 2,000 replicates, re-centring the replicate crossings on the point estimate. Second, $\Delta T$: if the true $\Delta T$ differs by $\delta$ seconds, the reference elongation at a given UT moves by $\omega\delta$, where $\omega = 12.19\dg$ per day is the mean synodic rate. We take $\sigma_{\Delta T} = 0.8\,t^2$~s with $t = (\text{year}-1820)/100$ \citep{morrison2004} and apply a single normal deviate to all years in each replicate, i.e.\ fully correlated errors, which is the conservative choice. Agreement rates and other summary statistics receive year-block bootstrap intervals.
+
+\subsection{Sensitivity and resolution}\label{sec:sens-methods}
+
+The epoch is recomputed (a) from mean instead of true longitudes, comparing the text's mean elongation with the modern mean elongation $D$ \citep[ch.~47]{meeus1998}; (b) with three other $\Delta T$ models --- the polynomials of \citet{espenak2006}, the long-term parabola of \citet{morrison2004}, and that of \citet{stephenson2016}; and (c) with the reference meridian displaced by $\pm2\dg$ and $\pm5\dg$.
+
+To test whether a year of least error could be an artefact of integer parameters, we note that in a yuga text every mean position is zero at the beginning of Kali, so that the elongation error at any later date is fixed by two integers: the revolutions of the Moon relative to the Sun in a mahāyuga, $E$, and the number of civil days, $D$. Both can be changed only in steps of four without disturbing the zero positions at Kali (because 452.75 mahāyugas of motion precede Kali in the \SSd{} and three quarter-yugas in the \AB). For each integer separately we find the years in which the printed value is the best choice among all admissible values $E+4i$ (or $D+4j$), i.e.\ gives the smallest elongation error. If that window is narrow the integer can encode a date; if it spans millennia the integer carries no information about the date.
+
+\subsection{The structure of the error}\label{sec:structure-methods}
+
+\paragraph{Lunar terms.} After removing the drift (a ten-year running mean), the daily \SSd{} and \AB{} elongation errors are regressed cumulatively on $\sin(2D-M')$, $\sin 2D$, $\sin M'$ and $\sin 2M'$, where $D$ is the mean elongation and $M'$ the Moon's mean anomaly \citep{meeus1998}. These are the arguments of evection, variation, the equation of centre and its second harmonic.
+
+\paragraph{Parameters versus algorithm.} We run each text's own true-longitude procedure on modern mean elements \citep[ch.~25, 47]{meeus1998}, placed in the Citrā frame. The difference between this hybrid and DE441 is the error of the algorithm; the difference between the text and the hybrid is the error of its parameters (mean motions, epochs and apsides). The two sum exactly to the total, and their shares of the total variance are reported.
+
+\subsection{Tithi timing and the pañcāṅga at sunrise}\label{sec:sunrise}
+
+The end of each tithi is found by Newton iteration on both sides for 300 randomly chosen tithis per century and text, 100--2500 CE (7,200 per text). For the sunrise audit, each source's pañcāṅga is read at its own sunrise, as a calendar maker would publish it. The text's sunrise is mean midnight plus the bhujāntara (the Sun's equation of centre expressed in time), plus a quarter day, minus the ascensional difference (cara) from $\sin(\text{cara}) = \tan\varphi\,\tan\delta$ with an obliquity of 24\dg{} \citep[ii.46, ii.57--63]{burgess1860}. The modern sunrise is the rising of the Sun's centre on the geometric horizon without refraction, the convention of Indian practice. A kṣaya (omitted) tithi is a day on which the tithi at the next sunrise is two greater; an adhika (repeated) tithi is one on which it is the same. Pairs of days interrupted by the two two-day gaps at ephemeris-file boundaries are excluded.
+
+\subsection{Lunar eclipses}\label{sec:eclipse-methods}
+
+At every true opposition from 100 to 2500 CE (29,684 per text) we apply the lunar eclipse rule of \SSd{} chapter~IV: the diameters of the Sun, Moon and Earth of 6500, 480 and 1600 yojanas scaled by true to mean motion, the shadow diameter derived from them, and the Moon's latitude $270'\sin(\lambda_{\text{Moon}}-\Omega)$; the eclipse is predicted if the latitude is less than half the sum of the Moon's and shadow's diameters, and its middle is the instant of true opposition. The \AB{} positions are passed through the same geometry, so its comparison tests its positions, not its own eclipse rules. The reference is the NASA \textit{Five Millennium Catalog of Lunar Eclipses} \citep{espenak2009}, restricted to umbral eclipses (3,695 in this range), each matched to the opposition within one day. The protocol was fixed before the comparison was run.
+
+\subsection{The bīja}\label{sec:bija-methods}
+
+The bīja changes the revolution numbers per mahāyuga of the śīghroccas of Mercury ($-16$) and Venus ($-12$), of Jupiter ($-8$) and Saturn ($+12$), and of the lunar apsis ($-4$) and node ($+4$); the Sun, Moon and Mars are unchanged (\citealt[note to i.34]{burgess1860}, following \citealt{bentley1825}). Following \citet{burgess1860}, who took the Sun as the standard, we compute for each body the year in which its mean longitude relative to the mean Sun agrees with the modern value \citep[Table~31.A, ch.~25, 47]{meeus1998}, with and without the bīja. As with the epoch test, the multiple-of-four structure turns each correction into a window: a reviser working in year $t$ who wished to make the error relative to the Sun vanish would need a correction $\Delta^{*}(t)$ and, rounding to a multiple of four, would print $4\,\mathrm{round}(\Delta^{*}/4)$. We find the years in which this reproduces the printed bīja for all bodies at once.
+
+%% =====================================================================
+\subsection{Software and use of AI tools}\label{sec:software}
+
+The engine and analyses are written in Python with NumPy, pandas and Skyfield; figures were produced with Matplotlib. A large language model (Claude, Anthropic) was used to assist in writing and reviewing code, in running the analyses and in drafting and editing the text. Every number reported here is regenerated from the data by an automated verification script and checked by unit tests, and the authors have reviewed all code, results and text and take full responsibility for them.
+
+%% =====================================================================
+\section{Results}\label{sec:results}
+
+\subsection{Fidelity of the engine}\label{sec:fidelity}
+
+The engine reproduces Burgess's hand computation for 1 January 1860 (Table~\ref{tab:burgess}). The mean longitudes of all nine bodies agree to better than 2\,arc-seconds and the true longitudes of the Sun, Moon and five planets to better than 1.1\,arc-minutes, Burgess having rounded to the minute at each step of the planetary procedure. The days elapsed since creation differ by one (714,404,108,572 against Burgess's 714,404,108,573), a counting convention, since a one-day shift would move the Moon by 13\dg. The same mean longitudes with the bīja applied reproduce Burgess's bīja column to 1.3\,arc-seconds. In Pancanga mode the engine agrees with Pancanga 3.14 to $10^{-9}$ degrees for the Sun, Moon, Mercury, Venus and tithi, and for the superior planets once a defect in the Python port (the mean Sun used as the planet's mean position) is corrected.
+
+\begin{table}[h]
+\caption{The engine against Burgess's worked example for 1 January 1860 \citep[notes to i.53, ii.39--45]{burgess1860}. Mean places at Ujjain midnight; true places at the following Washington midnight (0.4245 day later).}\label{tab:burgess}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lccc}
+\toprule
+Body & Burgess, mean & $|\text{engine}-\text{Burgess}|$, mean & $|\text{engine}-\text{Burgess}|$, true \\
+\midrule
+Sun        & 8s 17\dg 48$'$ 7$''$  & $<2''$ & $<1.1'$ \\
+Moon       & 11s 15\dg 23$'$ 24$''$ & $<2''$ & $<1.1'$ \\
+Moon's apsis & 10s 9\dg 42$'$ 26$''$ & $<2''$ & --- \\
+Moon's node  & 9s 24\dg 26$'$ 4$''$  & $<2''$ & --- \\
+Mercury (śīghra) & 4s 15\dg 13$'$ 8$''$ & $<2''$ & $<1.1'$ \\
+Venus (śīghra)   & 10s 21\dg 8$'$ 59$''$ & $<2''$ & $<1.1'$ \\
+Mars       & 5s 24\dg 17$'$ 36$''$ & $<2''$ & $<1.1'$ \\
+Jupiter    & 2s 26\dg 0$'$ 7$''$   & $<2''$ & $<1.1'$ \\
+Saturn     & 3s 20\dg 11$'$ 12$''$ & $<2''$ & $<1.1'$ \\
+\botrule
+\end{tabular*}
+\end{table}
+
+\subsection{Overall accuracy}\label{sec:accuracy}
+
+Table~\ref{tab:scorecard} summarises the errors over 5--2500 CE. The \SSd{} elongation is in error by a median of 0.97\dg{} and the \AB's by 1.43\dg; the tithi at 06:00 agrees with the modern one on 90.4\% and 86.6\% of days. The 06:00 approximation does not bias these figures: read at each source's own sunrise, the agreement is 90.39\% and 86.55\%. Sidereal quantities depend on the frame. In the Citrā frame the \SSd{} nakṣatra and yoga agree on 85.2\% and 72.7\% of days; in the text's own trepidating frame (iii.9--12) the yoga agreement rises to 81.3\%, and with a fitted constant offset the \AB{} yoga rises from 68.8\% to 82.5\%. Frame choice thus moves sidereal agreement rates by up to 14 percentage points, and they cannot be used to rank the texts. The individual longitudes in the Citrā frame contain a large frame offset (for the Sun, more than 99\% of the error variance; Section~\ref{sec:structure}), and are given for completeness only.
+
+\begin{table}[h]
+\caption{Accuracy over 5--2500 CE (911,300 daily instants; brackets: 95\% year-block bootstrap intervals). Errors are classical $-$ DE441.}\label{tab:scorecard}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lcc}
+\toprule
+Quantity & \SSd & \AB \\
+\midrule
+Elongation, median $|$error$|$ & 0.97\dg{} [0.95, 0.99] & 1.43\dg{} [1.35, 1.52] \\
+Elongation, 95th percentile $|$error$|$ & 2.73\dg & 3.74\dg \\
+Tithi agreement & 90.4\% [90.3, 90.5] & 86.6\% [85.9, 87.2] \\
+Nakṣatra agreement (Citrā frame) & 85.2\% [84.3, 86.2] & 80.7\% [80.0, 81.3] \\
+Yoga agreement (Citrā frame) & 72.7\% [70.2, 75.5] & 68.8\% [66.4, 71.4] \\
+Tithi end, median $|$error$|$ & 1.88\,h [1.81, 1.93] & 2.78\,h [2.62, 2.98] \\
+Tithi end, 95th percentile $|$error$|$ & 5.16\,h & 7.60\,h \\
+Sunrise, median error (5--95\% range) & $-0.1$\,min ($-11.4$, $+9.9$) & $-1.0$\,min ($-19.7$, $+20.9$) \\
+Lunar eclipses: recall & 90.5\% [88.7, 92.2] & 80.2\% [77.0, 82.9] \\
+Lunar eclipses: precision & 82.3\% [80.7, 83.8] & 72.9\% [70.2, 75.6] \\
+Eclipse middle, median $|$error$|$ & 0.35\,h [0.31, 0.41] & 1.49\,h [1.27, 1.69] \\
+Best-fit epoch (elongation) & 994 CE [964, 1025] & 553 CE [531, 573] \\
+\botrule
+\end{tabular*}
+\end{table}
+
+\subsection{Drift and the best-fit epoch}\label{sec:drift}
+
+Figure~\ref{fig:drift} shows the mean elongation error per century. The \AB{} error grows steadily, by about 0.12\dg{} per century, from zero in the sixth century to about 2.2\dg{} by 2450 CE. The \SSd{} error rises from negative values in the first millennium ($-0.33\dg$ at 550 CE) to zero at the end of the tenth century and then stays within 0.2\dg{} of zero: its Moon--Sun rate is very close to the true one. The zero crossings are at 994 CE (95\% interval 964--1025) and 553 CE (531--573). In both cases the interval is dominated by $\Delta T$; short-period structure contributes only a few years. The 5--95\% band around the mean, about $\pm2.5\dg$, does not narrow at the best-fit epoch; Section~\ref{sec:structure} shows why.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/Fig1.pdf}
+\caption{Mean Moon--Sun elongation error per century (classical $-$ DE441), with the 5--95\% range of daily errors. Vertical lines: best-fit epochs, with 95\% intervals (shaded) combining short-period structure and $\Delta T$}\label{fig:drift}
+\end{figure}
+
+\subsubsection{Sensitivity}\label{sec:sensitivity}
+
+Table~\ref{tab:sensitivity} shows how the epoch depends on choices of method. Using mean instead of true longitudes changes neither date by more than a year, so the difference between Billard's mean-longitude approach and the present one is immaterial here. The \AB{} epoch is robust to the $\Delta T$ model (540--561 CE). The \SSd{} epoch is not (976--1154 CE): its drift curve is so flat that a small constant offset moves the crossing a long way. The \SSd{} date should therefore be stated as ``about 1000 CE, uncertain by about a century'', and the 95\% interval of Table~\ref{tab:scorecard}, which assumes one $\Delta T$ model and its stated error, understates this uncertainty.
+
+\begin{table}[h]
+\caption{Sensitivity of the elongation epoch (year CE) to method.}\label{tab:sensitivity}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lcc}
+\toprule
+Variant & \SSd & \AB \\
+\midrule
+Baseline: true longitudes, $\Delta T$ of \citet{morrison2021} & 994 & 553 \\
+Mean instead of true elongation & 994 & 552 \\
+$\Delta T$: \citet{espenak2006} & 976 & 561 \\
+$\Delta T$: \citet{morrison2004} parabola & 1154 & 556 \\
+$\Delta T$: \citet{stephenson2016} parabola & 1064 & 540 \\
+Reference meridian 2\dg{} west / east of Ujjain & 1225 / 885 & 592 / 514 \\
+Reference meridian 5\dg{} west / east of Ujjain & 2029 / 740 & 648 / 458 \\
+\botrule
+\end{tabular*}
+\end{table}
+
+The last two rows reveal a degeneracy. Because the Moon moves 13\dg{} a day, a shift of the reference meridian is equivalent to a shift of the epoch: about $-19$ years per degree east for the \AB{} and $-55$ years per degree for the \SSd. An epoch derived from the elongation alone therefore fixes only a line in the plane of epoch and meridian, which is why \citet{mercier1987} fitted the two together.
+
+\subsubsection{The \AB: 553 or about 500?}\label{sec:ar}
+
+The \AB{} elongation epoch of 553 CE lies later than Mercier's $502\pm5$ and later than the composition of the text in 499 CE. Dating each body separately by its mean longitude relative to the mean Sun, as Mercier did, gives Venus 506, Mars 515, Jupiter 543, the lunar apsis 496, the node 507, the Moon 552, Saturn 605 and Mercury 792 CE. Five of the eight lie between 496 and 543 CE, in agreement with Mercier; the 553 CE date is that of the Moon alone, which is also the body most sensitive to the meridian. A reference meridian 2.2--2.7\dg{} east of Ujjain would bring the elongation epoch to 502--510 CE. The two results are therefore consistent: the elongation date is the Moon's date on the Ujjain meridian, and the other bodies, which are insensitive to the meridian, point to about 500 CE.
+
+\subsubsection{Can integers encode a date?}\label{sec:resolution}
+
+Table~\ref{tab:resolution} gives the result of the resolution test of Section~\ref{sec:sens-methods}. A change of four in the Moon's revolution number changes the elongation at the epoch by 1.2--1.4\dg, far more than the drift of either text over many centuries; the printed value is the best admissible choice for any date between 284 and 2452 CE (\SSd) or 237 and 948 CE (\AB). On this point the objection of Pingree and Plofker is borne out: the Moon's revolution number alone cannot date a text. The civil-day count is different. A change of four days per mahāyuga --- a change in the length of the year of less than a tenth of a second --- moves the elongation by only 0.04--0.05\dg, and the printed counts are the best possible integers only within 955--1048 CE (\SSd) and 542--564 CE (\AB). The best-fit epochs are therefore not artefacts of integer rounding: the parameters were fine enough to encode a date to within a few decades, and the printed ones are those that a reviser fitting the Moon--Sun motion at about those dates would choose. This shows consistency with tuning near those dates; it does not by itself show that the tuning used observation.
+
+\begin{table}[h]
+\caption{What each integer can say about the date. ``Step'' is the change in elongation at the epoch caused by the smallest admissible change (four units).}\label{tab:resolution}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}llcc}
+\toprule
+Text & Integer & Step & Printed value is the best choice in \\
+\midrule
+\SSd & Moon revolutions $E$ & 1.37\dg & 284--2452 CE \\
+    & Civil days $D$       & 0.046\dg & 955--1048 CE \\
+\AB & Moon revolutions $E$ & 1.22\dg & 237--948 CE \\
+    & Civil days $D$       & 0.041\dg & 542--564 CE \\
+\botrule
+\end{tabular*}
+\end{table}
+
+\subsection{The structure of the error}\label{sec:structure}
+
+\paragraph{The band is the lunar theory.} The scatter of $\pm2.5\dg$ that persists at the best-fit epoch is almost entirely explained by four lunar terms (Fig.~\ref{fig:terms}). Fitted to the drift-free daily \SSd{} error, evection has an amplitude of 1.271\dg{} (theory 1.274\dg), variation 0.659\dg{} (theory 0.658\dg), and the equation of centre a shortfall of 1.262\dg{} (the \SSd's maximum equation is about 5.03\dg{} against the true 6.29\dg). Together with the second harmonic of the anomaly (0.213\dg; theory 0.214\dg) these terms reduce the standard deviation from 1.40\dg{} to 0.33\dg{} and explain 95\% of the variance (89\% for the \AB). That the shortfall in the equation of centre almost exactly equals the amplitude of evection is not a coincidence. At new and full moon, evection acts as $-1.27\dg\sin M'$, so a lunar theory fitted to syzygies would arrive at an equation of centre smaller than the true one by just this amount, as Ptolemy's did. The Indian lunar theory is therefore effectively a theory of the Moon at syzygy. Two consequences follow. Eclipses, which occur at syzygy, are timed to a median of 21 minutes by the \SSd, whereas the ends of tithis in general are off by a median of 1.9 hours (Fig.~\ref{fig:tithi}). And the calendar inherits a compressed range of tithi lengths (below).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/Fig2.pdf}
+\caption{The 5--95\% range of the drift-free daily elongation error as the lunar terms missing from the classical theory are fitted and removed in turn. Amplitudes are those fitted to the \SSd{} error; $\sigma$ and the share of variance explained refer to the \SSd}\label{fig:terms}
+\end{figure}
+
+\paragraph{Parameters versus algorithm.} Running each text's algorithm on modern mean elements isolates the error of the algorithm. For the \SSd{} it accounts for 90\% of the elongation error variance; the parameters --- mean motions, epochs and apsides --- account for 10\% (standard deviation 0.43\dg, mean $-0.07\dg$). For the \AB{} the algorithm accounts for 63\% and the parameters 37\%, with a mean of $+0.91\dg$ that is the drift of Fig.~\ref{fig:drift}. The algorithmic error alone has the same standard deviation, 1.36\dg, in both texts: it is the shared classical lunar theory. For the Sun and Moon taken separately, the parameter share is dominated by the difference between the texts' zodiacal origin and the Citrā frame, which is a matter of definition rather than error.
+
+\subsection{Tithi timing and the calendar at sunrise}\label{sec:calendar}
+
+The ends of tithis computed by the \SSd{} differ from those of DE441 by a median of 1.88\,h (95th percentile 5.16\,h), those of the \AB{} by 2.78\,h (7.60\,h). The median signed deviation crosses zero near 1000--1100 CE for the \SSd{} and near 550 CE for the \AB, consistent with the epochs above (Fig.~\ref{fig:tithi}).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/Fig3.pdf}
+\caption{Median deviation of tithi end-times per century (DE441 $-$ classical, hours; positive values mean the classical tithi ends early), with the 5--95\% range; 300 tithis per century and text}\label{fig:tithi}
+\end{figure}
+
+The texts' own sunrise rule reproduces the modern sunrise to a median of $-0.1$ minutes (\SSd) with 90\% of days within $-11$ and $+10$ minutes, the residual being mainly the obliquity component of the equation of time, which the rule omits. Read at their own sunrises over 911,297 days, the calendars differ systematically from the real sky (Table~\ref{tab:ksaya}). DE441 has 42,379 kṣaya and 27,893 adhika days; the \SSd{} has 16.5\% fewer kṣaya and 25.1\% fewer adhika days, and the \AB{} almost the same deficits. Even when both have a kṣaya tithi in the same lunation, it falls on the same day only about a quarter of the time. The cause is again the lunar theory: the standard deviation of tithi length is 1.59\,h in the \SSd{} against 2.00\,h in reality (range 21.5--26.2\,h against 20.1--26.8\,h), so the texts produce fewer of the very short and very long tithis that cause omissions and repetitions.
+
+\begin{table}[h]
+\caption{Omitted (kṣaya) and repeated (adhika) tithis at sunrise, Ujjain, 5--2500 CE (911,297 days).}\label{tab:ksaya}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lccc}
+\toprule
+ & DE441 & \SSd & \AB \\
+\midrule
+Kṣaya days & 42,379 & 35,378 ($-16.5\%$) & 35,235 ($-16.9\%$) \\
+Adhika days & 27,893 & 20,892 ($-25.1\%$) & 20,749 ($-25.6\%$) \\
+Kṣaya on the same day as DE441 & --- & 23.3\% & 20.3\% \\
+Adhika on the same day as DE441 & --- & 25.3\% & 12.2\% \\
+\botrule
+\end{tabular*}
+\end{table}
+
+\subsection{Lunar eclipses}\label{sec:eclipses}
+
+Of the 3,695 umbral eclipses in the catalogue between 100 and 2500 CE, the \SSd{} predicts 3,343 (recall 90.5\%), and 82.3\% of its 4,063 predictions are real (720 false alarms against 352 misses). It thus shares the bias towards false alarms that \citet{shah2015} found for solar eclipses in the \textit{Tantrasaṅgraha}. The median error of the middle of the eclipse is 0.35\,h (21 minutes), with no significant mean bias (+0.10\,h). The \AB{} positions, passed through the same geometry, give recall 80.2\%, precision 72.9\% and a median timing error of 1.49\,h. Both perform best near their epochs: \SSd{} recall is 97--100\% from 600 to 1600 CE with timing errors of about 0.2\,h in 1000--1500, while the \AB{} timing error reaches its minimum of about 0.1\,h near 550 CE (Fig.~\ref{fig:eclipses}). In the modern period \SSd{} misses are driven by the drift of the node; the partial eclipse of 28 July 1999 (umbral magnitude 0.40), for instance, is missed because the \SSd{} node is 3.9\dg{} ahead of the modern mean node, an error of about $18'$ in latitude, although the Moon's longitude is in error by only 0.06\dg.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/Fig4.pdf}
+\caption{Lunar eclipses per century against the NASA catalogue (umbral eclipses only): recall, precision and median absolute error in the time of mid-eclipse}\label{fig:eclipses}
+\end{figure}
+
+\subsection{The bīja}\label{sec:bija}
+
+Redoing Burgess's computation with modern mean elements reproduces his dates of no error to within 11 years for every corrected body: with the bīja, Venus 1509 (Burgess 1509), Jupiter 1575 (1575), Saturn 1823 (1825), Mercury 1973 (1970), the lunar apsis 1448 (1459) and the node 1476 (1468) (Fig.~\ref{fig:bija}). The bīja moves the corrected bodies from scattered dates around 1000 CE (mean 1011, standard deviation 190 years) to the fifteenth to twentieth centuries (median 1542). Burgess's mean of 1541 CE is over eight bodies including Mars and the Moon; ours over the same eight is 1531.
+
+The multiple-of-four structure gives a sharper test. The printed corrections, together with zero for Mars and the Moon, are reproduced exactly for six of the eight bodies --- Venus, Jupiter, the lunar apsis and node, Mars and the Moon --- by a single reviser working at any date between 1405 and 1553 CE. This window contains the date of the Makaranda tables (1478 CE; \citealt{rupa2014}), with which the bīja has been associated, and that of the \textit{Grahalāghava} (1520 CE), but it cannot distinguish between them. The two exceptions are Mercury, which would have needed a correction of about $-24$ revolutions where $-16$ is printed, and Saturn, which needed about $+8$ where $+12$ is printed. Saturn's case is not explained by the great inequality of Jupiter and Saturn, which mean elements omit: using DE441 true positions the ideal correction is $+9.3$, which still rounds to $+8$. \citet{burgess1860} had already remarked that the bīja, instead of giving Mercury a more correct rate as it does the other bodies, ``is made to have the contrary effect''.
+
+A different value for Mercury, $+16$, follows from the mean motions of the Makaranda tables as tabulated by \citet{rupa2014}. The correction needed relative to the Sun is negative at every date from 5 to 2500 CE (between $-8.5$ and $-64.5$ revolutions). With $-16$ the printed value is the right rounding in 1848--2105 CE; with $+16$ it is right at no date, and Mercury would never be free of error. The sign $-16$, which we read in Burgess's table and which reproduces his own bīja positions for 1860, is therefore the only one compatible with any dating. The discrepancy may be one of sign convention in the derivation from daily motions; it should be checked against the edition of the tables.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/Fig5.pdf}
+\caption{Dating the bīja. Bars: years in which a reviser rounding to a multiple of four revolutions would print exactly the bīja of Burgess's table (zero for Mars and the Moon); shaded column: the years in which this holds for six of eight bodies at once. Points: dates of no error relative to the Sun for the text as written (open), with the bīja (filled), and as computed by \citet{burgess1860} (rings). Mercury and Saturn do not fit the common window}\label{fig:bija}
+\end{figure}
+
+%% =====================================================================
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{What the dates mean.} The two elongation epochs agree with the established chronology: the \AB{} with its composition in 499 CE once the meridian degeneracy is allowed for, and the \SSd{} with the view, going back to \citet{burgess1860} and \citet{bentley1825}, that its parameters were adjusted around the tenth or eleventh century. The present contribution is to give these dates uncertainties, to show which parts of them are robust (the \AB{} epoch, the per-body agreement with Mercier) and which are not (the \SSd{} epoch's dependence on $\Delta T$), and to show that the epoch is carried by the civil-day count rather than the Moon's revolution number. None of this proves that the parameters were derived from observations made at those dates. It shows that they are what someone fitting the Moon--Sun motion at about those dates would have chosen, which is a weaker but testable statement.
+
+\paragraph{The \SSd{} epoch is not the bīja's.} Because the bīja leaves the Sun and Moon unchanged, the elongation epoch of about 1000 CE dates the text's Moon--Sun constants, not the bīja. The bīja itself belongs to the fifteenth or early sixteenth century, as Bentley and Burgess concluded; our quantisation test narrows this to 1405--1553 CE for most bodies and identifies Mercury and Saturn as corrected by different amounts from the rest.
+
+\paragraph{A model of syzygies.} The most general finding is structural. Most of the error that matters for the calendar is not in the constants but in the lunar theory, and that theory is accurate exactly where it was most needed, at new and full moon. This explains in one stroke why the texts predict eclipses well and tithis poorly, why the \SSd's constants could be tuned so closely and still leave a $\pm2.5\dg$ band, and why siddhāntic calendars have fewer omitted and repeated tithis than the sky. The later Indian corrections associated with Mañjula and the Kerala school, which add terms vanishing at syzygy \citep{shukla2019evection}, were therefore aimed at precisely the error that dominates our results.
+
+\subsection{Limitations}\label{sec:limits}
+
+The instants of the main grid are at 06:00 local mean time rather than at sunrise, but the sunrise audit shows that this does not affect the headline numbers. Sidereal results depend on the frame and are reported with alternatives. $\Delta T$ is the main source of uncertainty in the epochs before 1000 CE, and its model, not only its formal error, matters for the \SSd. The \AB{} eclipse figures use the \SSd{} eclipse geometry. We follow Burgess's interpretation of \SSd{} II.46; under \citeauthor{narayanan2013}'s (\citeyear{narayanan2013}) reading as a second lunar correction, the \SSd{} lunar error would be smaller. We have compared one recension of each text; earlier versions, such as the \SSd{} summarised in the \textit{Pañcasiddhāntikā}, and the bīja as transmitted in other manuscripts and handbooks \citep{cidambi2024,pingree1996} may differ.
+
+%% =====================================================================
+\section{Conclusion}\label{sec:conclusion}
+
+Evaluated day by day over two and a half thousand years, the \SSd{} and \AB{} reproduce the Moon--Sun elongation to about a degree and the tithi on nine days in ten. Their mean motions point to about 1000 CE and about 500--550 CE respectively; these dates are encoded in the civil-day counts at a resolution of a few decades and are not artefacts of integer arithmetic, although the \SSd{} date remains uncertain by about a century through $\Delta T$. What remains at the best date is the classical lunar theory, which is in effect a theory of the Moon at syzygy: it times eclipses to about twenty minutes but tithis only to about two hours, and it gives a calendar with a sixth fewer omitted tithis than the sky. The later bīja corrections were made, for most bodies, between 1405 and 1553 CE. The engine, data and verification scripts are released so that these results can be checked and extended to other texts.
+
+%% =====================================================================
+\backmatter
+
+\bmhead{Acknowledgements}
+We thank the Department of Artificial Intelligence and Machine Learning and the Department of Computer Science and Engineering, RV College of Engineering, Bengaluru, for their support and the facilities provided for this work.
+
+\section*{Statements and Declarations}
+
+\bmhead{Funding} This work was supported by RV College of Engineering, Bengaluru, India.
+
+\bmhead{Competing interests} The authors have no competing interests to declare that are relevant to the content of this article.
+
+\bmhead{Ethics approval and consent to participate} Not applicable.
+
+\bmhead{Consent for publication} Not applicable.
+
+\bmhead{Data availability} The eclipse matches, tithi timings and summary tables generated in this study are available in the project's GitHub repository, \url{https://github.com/Garv98/siddhanta-ephemeris-audit}; the full daily comparison grids (about 270 MB) are regenerated from the ephemeris by the scripts in the repository. The JPL DE441 ephemeris and the NASA \textit{Five Millennium Catalog of Lunar Eclipses} are publicly available from their providers.
+
+\bmhead{Materials availability} Not applicable.
+
+\bmhead{Code availability} The classical engine, analysis code and the verification script that regenerates every number in this paper are available at \url{https://github.com/Garv98/siddhanta-ephemeris-audit} under an open-source licence.
+
+\bmhead{Author contribution} Garv Agarwalla and Diptanshu Kumar contributed equally to this work: conceptualisation, methodology, software, formal analysis, visualisation and writing of the original draft. Nischitha S K mentored and supervised the project and reviewed and edited the manuscript. All authors read and approved the final manuscript.
+
+\bmhead{Disclaimer} The view(s) expressed in the articles are of the author(s) and INSA does not necessarily own responsibility for the same.
+
+%% =====================================================================
+\begin{appendices}
+
+\section{Parameters}\label{app:params}
+
+\begin{table}[h]
+\caption{Revolutions per mahāyuga (4,320,000 years) and civil days. \SSd: \citet[i.29--44]{burgess1860}, bīja from the table in the note to i.34; \AB: \citet[i.1--2]{clark1930}, \citet{shukla1976}. Node revolutions are retrograde.}\label{tab:params}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lrrr}
+\toprule
+ & \SSd & bīja & \AB \\
+\midrule
+Sun              & 4,320,000  & 0    & 4,320,000 \\
+Moon             & 57,753,336 & 0    & 57,753,336 \\
+Moon's apsis     & 488,203    & $-4$ & 488,219 \\
+Moon's node      & 232,238    & $+4$ & 232,226 \\
+Mars             & 2,296,832  & 0    & 2,296,824 \\
+Mercury (śīghra) & 17,937,060 & $-16$ & 17,937,020 \\
+Jupiter          & 364,220    & $-8$ & 364,224 \\
+Venus (śīghra)   & 7,022,376  & $-12$ & 7,022,388 \\
+Saturn           & 146,568    & $+12$ & 146,564 \\
+Civil days       & 1,577,917,828 & --- & 1,577,917,500 \\
+\midrule
+Kali epoch       & midnight, Ujjain & & sunrise, Laṅkā \\
+\botrule
+\end{tabular*}
+\end{table}
+
+\FloatBarrier
+\end{appendices}
+
+\bibliography{references}
+
+\end{document}

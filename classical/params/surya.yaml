@@ -1,0 +1,80 @@
+# Sūrya Siddhānta, the text as Burgess & Whitney (1860) translate it (WITHOUT the bīja corrections;
+# those are listed under `bija:` below and applied only by load("surya_bija")).
+# STATUS (2026-12-05): ALL constants below VERIFIED against Burgess & Whitney (1860),
+# archive.org dli.bengal.10689.17955 (OCR full text, cross-checked with printed tables).
+# Revolutions: I.29-33 | day counts: I.34-39 | apsides/nodes per kalpa: I.41-44 |
+# creation delay: I.24 | epicycles: II.34-37 | R-sines: II.17-22.
+text: surya_siddhanta
+source: "Burgess & Whitney (1860), JAOS 6; ch. I vv. 24, 29-44; ch. II vv. 17-22, 34-37"
+
+mahayuga_years: 4320000
+civil_days_per_mahayuga: 1577917828      # sāvana days (I.37)
+# Years of planetary motion from end of creation to START OF KALI = 452.75 mahāyugas.
+# Burgess (I.24 note) prints 1,953,720,000 = motion years to the END OF THE KṚTA AGE
+# (456.2 MY − 17,064,000-yr creation delay). Add Tretā + Dvāpara (2,160,000) → Kali.
+motion_years_before_kali: 1955880000
+kalpa_mahayugas: 1000
+
+planet_procedure: surya   # II.43-45: ½ śīghra, ½ manda, full manda, full śīghra
+kali_weekday: 5           # Kali day 0 = Friday (0 = Sunday)
+
+# Kali epoch: midnight, Ujjain meridian, 17/18 Feb 3102 BCE (Julian)
+epoch:
+  jd_local: 588465.5        # Julian Day reckoned in Ujjain local mean time
+  meridian_lon_deg: 75.7683 # Ujjain (Laṅkā–Ujjayinī meridian)
+
+# Revolutions per mahāyuga (sidereal). Node revolutions are retrograde.
+revolutions_per_mahayuga:
+  sun:            {value: 4320000,  verified: true}
+  moon:           {value: 57753336, verified: true}
+  moon_apogee:    {value: 488203,   verified: true}
+  moon_node:      {value: 232238,   verified: true, retrograde: true}
+  mars:           {value: 2296832,  verified: true}
+  mercury_sighra: {value: 17937060, verified: true}
+  jupiter:        {value: 364220,   verified: true}
+  venus_sighra:   {value: 7022376,  verified: true}
+  saturn:         {value: 146568,   verified: true}
+
+# Bīja corrections (revolutions per mahāyuga) — Burgess & Whitney (1860) note to i.29-34, table
+# "Mean Motions of the Planets as corrected by the bīja" (scan p. 20), after Bentley, Hind. Ast. p. 179.
+# All divisible by 4, so 452.75 MY × correction is whole and positions at the Kali epoch are unchanged.
+# Verified: reproduces Burgess's own bīja mean places for 1 Jan 1860 (note to i.67) to < 1.3″.
+# The node count is in its own (retrograde) sense: 232,238 → 232,242.
+bija:
+  mercury_sighra: -16
+  venus_sighra: -12
+  jupiter: -8
+  saturn: 12
+  moon_apogee: -4
+  moon_node: 4
+
+# Planetary apsides (mandocca) and nodes: revolutions per KALPA
+apsides_per_kalpa:
+  sun: 387
+  mars: 204
+  mercury: 368
+  jupiter: 900
+  venus: 535
+  saturn: 39
+nodes_per_kalpa:           # retrograde
+  mars: 214
+  mercury: 488
+  jupiter: 174
+  venus: 903
+  saturn: 662
+
+# Epicycle circumferences in degrees: [at even-quadrant end, at odd-quadrant end]
+manda_epicycle:
+  sun: [14.0, 13.666667]
+  moon: [32.0, 31.666667]
+  mars: [75, 72]
+  mercury: [30, 28]
+  jupiter: [33, 32]
+  venus: [12, 11]
+  saturn: [49, 48]
+sighra_epicycle:
+  mars: [235, 232]
+  mercury: [133, 132]
+  jupiter: [70, 72]
+  venus: [262, 260]
+  saturn: [39, 40]

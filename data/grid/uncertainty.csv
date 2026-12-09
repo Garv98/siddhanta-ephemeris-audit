@@ -1,0 +1,19 @@
+text,quantity,point,lo_sampling,hi_sampling,lo_delta_t,hi_delta_t,lo,hi,note
+ss,best-fit epoch (CE),993.6131861508734,991.3276313090153,998.0859202184375,964.9480982266371,1022.3206429055821,963.7481227704778,1024.888019002597,block 19 yr; with 38-yr blocks combined 964–1025; crossing found in 100.0% of replicates
+ss,tithi agreement (%),90.4059036541205,,,,,90.26012366318128,90.52829218685771,"year-block bootstrap, 19 yr"
+ss,"nakṣatra agreement, Citrā (%)",85.22078349610446,,,,,84.27178560671445,86.19124222954993,"year-block bootstrap, 19 yr"
+ss,"yoga agreement, Citrā (%)",72.69208822561177,,,,,70.15558791035872,75.54083923035802,"year-block bootstrap, 19 yr"
+ss,elongation median |error| (°),0.9698426932314277,,,,,0.9506408109080191,0.9876082086043709,"year-block bootstrap, 19 yr"
+ar,best-fit epoch (CE),552.9605224586605,551.619434337306,555.6312222065991,533.1332409133863,572.3613384460809,531.497184683457,572.7809062702692,block 19 yr; with 38-yr blocks combined 532–572; crossing found in 100.0% of replicates
+ar,tithi agreement (%),86.56951607593548,,,,,85.93282344107729,87.2382018597511,"year-block bootstrap, 19 yr"
+ar,"nakṣatra agreement, Citrā (%)",80.66322835509712,,,,,80.01540822840232,81.30720537637181,"year-block bootstrap, 19 yr"
+ar,"yoga agreement, Citrā (%)",68.7861297048173,,,,,66.37292739094741,71.39708150283283,"year-block bootstrap, 19 yr"
+ar,elongation median |error| (°),1.4332310542572628,,,,,1.3514969535775818,1.516584798795332,"year-block bootstrap, 19 yr"
+ss,tithi end median |deviation| (h),1.8776764087378979,,,,,1.8108352236449718,1.932714534457773,"year-block bootstrap, 19 yr"
+ss,eclipse recall (%),90.47361299052774,,,,,88.72238725357818,92.24345819862292,"year-block bootstrap, 19 yr"
+ss,eclipse precision (%),82.27910411026335,,,,,80.70872154430437,83.81196857491692,"year-block bootstrap, 19 yr"
+ss,eclipse mid-time median |error| (h),0.3531631864607334,,,,,0.3104067780543119,0.4050626571988687,"year-block bootstrap, 19 yr"
+ar,tithi end median |deviation| (h),2.7836821787059307,,,,,2.620996177755296,2.9785907805897294,"year-block bootstrap, 19 yr"
+ar,eclipse recall (%),80.1894451962111,,,,,77.03149057324804,82.93236053310856,"year-block bootstrap, 19 yr"
+ar,eclipse precision (%),72.94436238306253,,,,,70.211371284161,75.61127559832224,"year-block bootstrap, 19 yr"
+ar,eclipse mid-time median |error| (h),1.4893712885677814,,,,,1.2665402575861662,1.687967235362157,"year-block bootstrap, 19 yr"

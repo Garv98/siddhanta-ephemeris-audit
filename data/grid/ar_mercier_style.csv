@@ -1,0 +1,9 @@
+body,rel_sun_epoch,rel_rate_arcmin_per_century
+mercury,791.7,-48.16
+venus,506.43,55.66
+mars,515.44,-19.81
+jupiter,542.99,26.37
+saturn,604.91,-33.07
+moon,552.46,10.19
+moon_apogee,495.81,42.57
+moon_node,507.24,37.74

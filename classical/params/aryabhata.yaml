@@ -1,0 +1,61 @@
+# Āryabhaṭīya (499 CE), audayika (sunrise) system
+# STATUS (2026-12-05): revolutions, apsides, nodes, epicycles VERIFIED against
+# W.E. Clark, "The Aryabhatiya of Aryabhata" (1930), archive.org TheAryabhatiyaOfAryabhata,
+# Daśagītikā I.1-2, I.7-9. Shukla & Sarma (1976) not yet consulted.
+text: aryabhatiya
+source: "Clark (1930), Daśagītikā I.1-3, I.7-9; Kālakriyā III.5"
+
+mahayuga_years: 4320000
+# I.1 gives Earth rotations (sidereal days) 1,582,237,500; civil days = rotations − Sun's
+# revolutions (Kālakriyā III.5-6) = 1,582,237,500 − 4,320,000:
+civil_days_per_mahayuga: 1577917500
+# Yuga begins with all bodies at Meṣa 0° (I.2); Kali begins after 3 equal yugapadas (I.3).
+# This alone yields Moon apogee 90° and node 180° at Kali (tested), mean planets 0°.
+motion_years_before_kali: 3240000
+
+# Kali epoch: SUNRISE at Laṅkā, 18 Feb 3102 BCE (date from Clark's commentary, not verse text).
+# OPEN: Clark I.2 says yuga starts "at sunrise on Wednesday"; I.3 "Thursday of the Bharata
+# battle". Reconcile weekday convention with Shukla & Sarma before using vāra for this text.
+epoch:
+  jd_local: 588465.75       # midnight + 6 h, Ujjain local mean time
+  meridian_lon_deg: 75.7683
+
+# Step order for true planets: Kālakriyā III.21-24 (Parameśvara, via Clark 1930 note on III.21)
+planet_procedure: aryabhata
+# Kali day-0 weekday (0 = Sunday). OPEN: Clark I.2 "Wednesday", I.3 "Thursday" — 5 (Friday,
+# the conventional audayika Kali day) kept provisionally; confirm with Shukla & Sarma.
+kali_weekday: 5
+
+revolutions_per_mahayuga:            # Clark I.1-2
+  sun:            {value: 4320000,  verified: true}
+  moon:           {value: 57753336, verified: true}
+  moon_apogee:    {value: 488219,   verified: true}
+  moon_node:      {value: 232226,   verified: true, retrograde: true}
+  mars:           {value: 2296824,  verified: true}
+  mercury_sighra: {value: 17937020, verified: true}
+  jupiter:        {value: 364224,   verified: true}
+  venus_sighra:   {value: 7022388,  verified: true}
+  saturn:         {value: 146564,   verified: true}
+
+# Fixed apsides and nodes, degrees (Clark I.7) — "at the time the treatise was composed"
+fixed_apsides_deg: {sun: 78, mars: 118, mercury: 210, jupiter: 180, venus: 90, saturn: 236}
+fixed_nodes_deg:   {mars: 40, mercury: 20, jupiter: 80, venus: 60, saturn: 100}
+
+# Epicycles (Clark I.8-9), given in units of 4½°; converted to degrees here.
+# Format matches surya.yaml: [even-quadrant value, odd-quadrant value].
+# I.9 ("second and fourth quadrants") → even; I.8 ("first and third") → odd.
+# OPEN: confirm this quadrant→endpoint mapping with Shukla & Sarma / Bhāskara I.
+manda_epicycle:
+  sun:     [13.5, 13.5]     # 3 × 4½ (Sun, Moon: single value)
+  moon:    [31.5, 31.5]     # 7 × 4½
+  mercury: [22.5, 31.5]     # 5, 7
+  venus:   [9.0, 18.0]      # 2, 4
+  mars:    [81.0, 63.0]     # 18, 14
+  jupiter: [36.0, 31.5]     # 8, 7
+  saturn:  [58.5, 40.5]     # 13, 9
+sighra_epicycle:
+  mercury: [130.5, 139.5]   # 29, 31
+  venus:   [256.5, 265.5]   # 57, 59
+  mars:    [229.5, 238.5]   # 51, 53
+  jupiter: [67.5, 72.0]     # 15, 16
+  saturn:  [36.0, 40.5]     # 8, 9
